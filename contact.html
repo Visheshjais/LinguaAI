@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact — LinguaAI</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="shortcut icon" href="images/favicon.png">
+  <!--
+    EmailJS SDK — sends emails directly from the browser
+    without needing a backend server.
+    Free tier: 200 emails/month.
+    Sign up at: https://www.emailjs.com/
+  -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+</head>
+<body>
+
+  <div class="cur" id="cur"></div>
+  <div class="cur-ring" id="cur-ring"></div>
+  <div class="loader" id="loader">
+    <div class="loader-logo">LinguaAI</div>
+    <div class="loader-track"><div class="loader-fill"></div></div>
+  </div>
+
+  <nav class="nav">
+    <a href="index.html" class="nav-brand"><div class="nav-dot"></div>LinguaAI</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="services.html">Services</a></li>
+      <li><a href="contact.html" class="active">Contact</a></li>
+    </ul>
+    <a href="services.html" class="nav-pill">Try for Free →</a>
+    <button class="hamburger" onclick="toggleNav()"><span></span><span></span><span></span></button>
+  </nav>
+
+  <!-- Page header with breadcrumb -->
+  <div class="page-hdr">
+    <span class="section-tag">We'd Love to Hear From You</span>
+    <h1>Get in <span class="grad-text">Touch</span></h1>
+    <ul class="breadcrumb">
+      <li><a href="index.html">Home</a></li><li>/</li><li>Contact</li>
+    </ul>
+  </div>
+
+  <!-- ── Contact Grid ────────────────────────────────
+       Two columns:
+         Left (wider)  → Contact form
+         Right (narrow) → Info cards + Developer card
+  ─────────────────────────────────────────────────── -->
+  <section style="padding:40px 6% 90px;">
+    <div class="contact-grid">
+
+      <!-- ── LEFT: Contact Form ──────────────────────
+           Uses EmailJS to send emails without a backend.
+           Falls back to mailto: if EmailJS fails.
+      ──────────────────────────────────────────────── -->
+      <div class="form-card reveal">
+        <h2>Send a Message</h2>
+        <p>Fill out the form and we'll get back to you as soon as possible.</p>
+
+        <!-- id="contactForm" is referenced by the JS submit handler -->
+        <form id="contactForm">
+
+          <!-- Name + Email side by side -->
+          <div class="form-row">
+            <div class="form-group">
+              <label>Your Name</label>
+              <input type="text" id="from_name" placeholder="Vishesh Jaiswal" required>
+            </div>
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" id="reply_to" placeholder="you@example.com" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Subject</label>
+            <input type="text" id="subject" placeholder="How can we help?" required>
+          </div>
+
+          <div class="form-group">
+            <label>Message</label>
+            <textarea id="message" placeholder="Tell us what you need..." required></textarea>
+          </div>
+
+          <!-- Submit button — text changes to "Sending..." during request -->
+          <button type="submit" class="btn btn-grad btn-full" id="send-btn">Send Message ✉</button>
+
+          <!-- Success/error message shown after submission -->
+          <!-- JS sets class "msg-ok" or "msg-err" and display:block -->
+          <div id="form-msg"></div>
+        </form>
+      </div>
+
+      <!-- ── RIGHT: Info Cards Column ───────────────── -->
+      <div class="info-col">
+
+        <!-- Address card -->
+        <div class="info-card reveal d1">
+          <div class="info-card-icon">📍</div>
+          <h4>Address</h4>
+          <p>Jaypee University of Information Technology<br>Waknaghat, Solan, HP — 173234</p>
+        </div>
+
+        <!-- Phone card -->
+        <div class="info-card reveal d1">
+          <div class="info-card-icon">📞</div>
+          <h4>Phone</h4>
+          <a href="tel:+919598636666">+91 9598636666</a>
+        </div>
+
+        <!-- Email card -->
+        <div class="info-card reveal d2">
+          <div class="info-card-icon">✉️</div>
+          <h4>Email</h4>
+          <a href="mailto:jaiswalvishesh1214@gmail.com">jaiswalvishesh1214@gmail.com</a>
+        </div>
+
+        <!-- Portfolio card -->
+        <div class="info-card reveal d2">
+          <div class="info-card-icon">🌐</div>
+          <h4>Portfolio</h4>
+          <a href="https://visheshjaiswalportfolio.vercel.app/" target="_blank">visheshjaiswalportfolio.vercel.app</a>
+        </div>
+
+        <!-- ── Developer Card ──────────────────────────
+             Shows both developers with initials avatars
+             and social links.
+        ──────────────────────────────────────────────── -->
+        <div class="dev-card reveal d3">
+          <h4>Developers</h4>
+
+          <!-- Vishesh Jaiswal -->
+          <div class="dev-item">
+            <div class="dev-av">VJ</div><!-- Initials avatar -->
+            <div>
+              <div class="dev-name">Vishesh Jaiswal</div>
+              <div class="dev-role">MERN Stack Developer</div>
+            </div>
+          </div>
+          
+
+          <!-- Social links -->
+          <div class="soc-row">
+            <a href="https://www.linkedin.com/in/vishesh-j-a085b3236/" target="_blank" class="soc-btn">LinkedIn</a>
+            <a href="https://github.com/Visheshjais"                   target="_blank" class="soc-btn">GitHub</a>
+            <a href="https://visheshjaiswalportfolio.vercel.app/"       target="_blank" class="soc-btn">Portfolio</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer (same on all pages) -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <span class="footer-brand">LinguaAI</span>
+        <p>Built with ❤ at JUIT by Vishesh Jaiswal </p>
+        <div class="footer-socials">
+          <a href="https://www.linkedin.com/in/vishesh-j-a085b3236/" target="_blank" class="soc-ico">in</a>
+          <a href="https://github.com/Visheshjais"                   target="_blank" class="soc-ico">gh</a>
+          <a href="https://visheshjaiswalportfolio.vercel.app/"       target="_blank" class="soc-ico">↗</a>
+          <a href="mailto:jaiswalvishesh1214@gmail.com"                             class="soc-ico">✉</a>
+        </div>
+      </div>
+      <div><h5>Product</h5><ul><li><a href="01--text-text/text-to-text.html">Text Translator</a></li><li><a href="02--voice-text/voice-to-text.html">Voice Translator</a></li><li><a href="03--file-file/file-to-file.html">File Translator</a></li></ul></div>
+      <div><h5>Links</h5><ul><li><a href="index.html">Home</a></li><li><a href="services.html">Services</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+      <div><h5>Contact</h5><ul><li><a href="tel:+919598636666">+91 9598636666</a></li><li><a href="mailto:jaiswalvishesh1214@gmail.com">Email Us</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2024 <span>LinguaAI</span>. Vishesh Jaiswal </p>
+      <p>Built at <span>Jaypee University of IT</span></p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script>
+    /**
+     * ── Contact Form with EmailJS ────────────────────
+     *
+     * To activate:
+     *   1. Go to https://www.emailjs.com/ and create a free account
+     *   2. Create an Email Service (Gmail works great)
+     *   3. Create an Email Template with these variables:
+     *        {{from_name}}, {{reply_to}}, {{subject}}, {{message}}, {{to_name}}
+     *   4. Replace the 3 placeholders below with your real keys
+     *
+     * Fallback: If EmailJS fails, opens the user's mail client
+     * with a pre-filled mailto: link.
+     */
+
+    /* ── Initialize EmailJS with your public key ── */
+    emailjs.init('mj63OiHBpYlItbYc0'); // 🔑 Replace this
+
+    document.getElementById('contactForm').addEventListener('submit', function(e) {
+      e.preventDefault(); // Prevent default form POST
+
+      const btn = document.getElementById('send-btn');
+      const msg = document.getElementById('form-msg');
+
+      /* Show loading state on the button */
+      btn.textContent = 'Sending...';
+      btn.disabled    = true;
+
+      /* Collect form values into the params object.
+         These key names MUST match the variables in your EmailJS template. */
+      const params = {
+        from_name: document.getElementById('from_name').value,
+        reply_to:  document.getElementById('reply_to').value,
+        subject:   document.getElementById('subject').value,
+        message:   document.getElementById('message').value,
+        to_name:   'Vishesh Jaiswal'
+      };
+
+      /* Send via EmailJS */
+      emailjs.send(
+        'service_0kgo05i',   // 🔑 Replace — e.g. 'service_abc123'
+        'template_xu2z8tb',  // 🔑 Replace — e.g. 'template_xyz789'
+        params
+      )
+      .then(() => {
+        /* Success: show green message, reset form */
+        msg.className   = 'msg-ok';
+        msg.style.display = 'block';
+        msg.textContent = '✅ Message sent! We will get back to you soon.';
+        this.reset();
+      })
+      .catch(() => {
+        /* Fallback: open native mail client with pre-filled content */
+        const mailtoLink = 'mailto:jaiswalvishesh1214@gmail.com'
+          + '?subject=' + encodeURIComponent(params.subject)
+          + '&body='    + encodeURIComponent('From: ' + params.from_name + '\n\n' + params.message);
+        window.location.href = mailtoLink;
+
+        msg.className   = 'msg-ok';
+        msg.style.display = 'block';
+        msg.textContent = '✅ Opening your email client...';
+      })
+      .finally(() => {
+        /* Always restore the button */
+        btn.textContent = 'Send Message ✉';
+        btn.disabled    = false;
+      });
+    });
+  </script>
+
+</body>
+</html>

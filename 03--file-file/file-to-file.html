@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>File Translator — LinguaAI</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <!-- Custom cursor + loader -->
+  <div class="cur" id="cur"></div>
+  <div class="cur-ring" id="cur-ring"></div>
+  <div class="loader" id="loader">
+    <div class="loader-logo">LinguaAI</div>
+    <div class="loader-track"><div class="loader-fill"></div></div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="nav">
+    <a href="../index.html" class="nav-brand"><div class="nav-dot"></div>LinguaAI</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../services.html">Services</a></li>
+      <li><a href="../contact.html">Contact</a></li>
+    </ul>
+    <a href="../services.html" class="nav-pill">← All Services</a>
+    <button class="hamburger" onclick="toggleNav()"><span></span><span></span><span></span></button>
+  </nav>
+
+  <!-- Tool hero heading -->
+  <div class="tool-hero">
+    <h1>📄 <span class="grad-text">File Translator</span></h1>
+    <p>Upload a document — download it fully translated</p>
+  </div>
+
+  <div class="tool-wrap">
+
+    <!-- Language selection row -->
+    <div class="lang-row">
+      <div class="dd" id="idd">
+        <div class="dd-sel" data-value="auto">Auto Detect</div>
+        <ul class="dd-list"></ul>
+      </div>
+      <button class="swap-btn" id="swapBtn">⇄</button>
+      <div class="dd" id="odd">
+        <div class="dd-sel" data-value="hi">Hindi (हिन्दी)</div>
+        <ul class="dd-list"></ul>
+      </div>
+    </div>
+
+    <!-- ── Upload Zone ────────────────────────────────
+         A styled drag-and-drop area.
+         The <input type="file"> is hidden with opacity:0
+         but fills the entire zone, so clicking anywhere
+         opens the file picker.
+         JS also handles dragover / drop events.
+         Supported: .txt, .doc, .docx, .pdf
+    ─────────────────────────────────────────────────── -->
+    <div class="upload-zone" id="uploadZone">
+      <!-- Hidden file input (covers the zone via CSS position:absolute) -->
+      <input type="file" id="fileInput" accept=".txt,.doc,.docx,.pdf">
+
+      <div class="upload-icon">📂</div>
+      <h3>Drop your file here or click to browse</h3>
+      <p>Supports TXT, DOC, DOCX, PDF files</p>
+
+      <!-- Filename shown after a file is selected -->
+      <div class="file-name" id="fileName" style="display:none;"></div>
+    </div>
+
+    <!-- Text panels -->
+    <div class="panels">
+      <!-- LEFT: File content (editable — user can also type directly) -->
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-lbl">File Content</span>
+          <!-- Shows total character count of loaded file -->
+          <span class="panel-chars" id="charCount">0 chars</span>
+        </div>
+        <textarea id="inputText" placeholder="File content appears here after upload..."></textarea>
+        <div class="panel-foot">
+          <button class="icon-btn" id="listenIn">🔊 Listen</button>
+          <button class="icon-btn" id="clearBtn">🗑 Clear</button>
+          <button class="icon-btn" id="copyIn">📋 Copy</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: Translated output (readonly) -->
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-lbl">Translation</span>
+          <span class="panel-status" id="status"></span>
+        </div>
+        <textarea id="outputText" placeholder="Translated content appears here..." readonly></textarea>
+        <div class="panel-foot">
+          <button class="icon-btn" id="listenOut">🔊 Listen</button>
+          <button class="icon-btn" id="copyOut">📋 Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Action Buttons Row ─────────────────────────
+         Two buttons side by side:
+           "Translate File" → calls translate()
+           "Download"       → saves output as .txt
+    ─────────────────────────────────────────────────── -->
+    <div class="btn-row">
+      <button class="translate-btn" id="translateBtn" style="flex:1;">Translate File →</button>
+      <button class="dl-btn"        id="dlBtn">⬇ Download</button>
+    </div>
+
+  </div><!-- end .tool-wrap -->
+
+  <script src="script/languages.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    /**
+     * ── File Translator Logic ────────────────────────
+     *
+     * Flow:
+     *   1. User uploads a file → FileReader reads it as text
+     *   2. File text loads into the left textarea
+     *   3. User clicks "Translate File" → translate()
+     *   4. For large files, text is split into 4000-char
+     *      chunks and translated in parallel via Promise.all()
+     *   5. User clicks "Download" → saves output as .txt
+     *
+     * Bug fixes vs original:
+     *   - Listen buttons use actual selected language (not 'es')
+     *   - Large file support via chunking
+     *   - Proper drag-and-drop with visual feedback
+     */
+
+    /* ── DOM References ── */
+    const idd        = document.getElementById('idd');
+    const odd        = document.getElementById('odd');
+    const inputText  = document.getElementById('inputText');
+    const outputText = document.getElementById('outputText');
+    const status     = document.getElementById('status');
+    const uploadZone = document.getElementById('uploadZone');
+    const fileName   = document.getElementById('fileName');
+
+    /* ── Populate dropdowns ── */
+    function populateDD(dd, opts) {
+      const ul = dd.querySelector('.dd-list'); ul.innerHTML = '';
+      opts.forEach(o => {
+        const li = document.createElement('li');
+        li.textContent   = o.name + ' (' + o.native + ')';
+        li.dataset.value = o.code;
+        ul.appendChild(li);
+      });
+    }
+    populateDD(idd, languages);
+    populateDD(odd, languages);
+    initDropdowns();
+
+    /* ── Swap button ── */
+    document.getElementById('swapBtn').addEventListener('click', () => {
+      const is = idd.querySelector('.dd-sel'), os = odd.querySelector('.dd-sel');
+      const th = is.textContent, tv = is.dataset.value;
+      is.textContent = os.textContent; is.dataset.value = os.dataset.value;
+      os.textContent = th; os.dataset.value = tv;
+      // Also swap textarea content
+      const t = inputText.value; inputText.value = outputText.value; outputText.value = t;
+    });
+
+    /* ── Drag and Drop Handlers ──────────────────────
+       dragover — prevents default browser behaviour (open file)
+       dragleave — removes the visual highlight
+       drop — extracts the dragged file and calls loadFile()
+    ─────────────────────────────────────────────────── */
+    uploadZone.addEventListener('dragover',  e => { e.preventDefault(); uploadZone.classList.add('drag'); });
+    uploadZone.addEventListener('dragleave', ()  => uploadZone.classList.remove('drag'));
+    uploadZone.addEventListener('drop',      e  => {
+      e.preventDefault();
+      uploadZone.classList.remove('drag');
+      if (e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+    });
+
+    /* File input change — triggered by clicking the zone */
+    document.getElementById('fileInput').addEventListener('change', e => {
+      if (e.target.files[0]) loadFile(e.target.files[0]);
+    });
+
+    /**
+     * loadFile(file)
+     * Validates file type, then uses FileReader to read
+     * the file contents as a text string.
+     * Loads the text into the input textarea.
+     * NOTE: FileReader only works well with plain text (.txt).
+     *       .doc/.docx/.pdf may show raw binary — limited by browser.
+     */
+    function loadFile(file) {
+      // Validate MIME type or extension
+      const allowed = [
+        'text/plain',
+        'application/msword',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/pdf'
+      ];
+      if (!allowed.includes(file.type) && !file.name.match(/\.(txt|doc|docx|pdf)$/i)) {
+        alert('Please upload a TXT, DOC, DOCX, or PDF file.');
+        return;
+      }
+
+      // Show the filename inside the upload zone
+      fileName.textContent  = '📄 ' + file.name;
+      fileName.style.display = 'inline-block';
+
+      // Read the file as UTF-8 text
+      const reader = new FileReader();
+      reader.readAsText(file);
+      reader.onload = e => {
+        inputText.value = e.target.result;
+        // Update character count
+        document.getElementById('charCount').textContent = e.target.result.length + ' chars';
+      };
+      reader.onerror = () => alert('Could not read file. Try a plain .txt file.');
+    }
+
+    /* Update char count when user types directly */
+    inputText.addEventListener('input', () => {
+      document.getElementById('charCount').textContent = inputText.value.length + ' chars';
+    });
+
+    /**
+     * translate()
+     * Splits long text into 4000-char chunks,
+     * translates them in parallel using Promise.all(),
+     * then joins the results.
+     *
+     * Why chunking?
+     * The Google Translate URL has a length limit.
+     * Splitting into chunks avoids request failures
+     * for large documents.
+     */
+    document.getElementById('translateBtn').addEventListener('click', translate);
+
+    function translate() {
+      const text = inputText.value.trim();
+      if (!text) { alert('Upload a file or type content first.'); return; }
+
+      const sl = idd.querySelector('.dd-sel').dataset.value || 'auto';
+      const tl = odd.querySelector('.dd-sel').dataset.value || 'hi';
+      status.textContent = 'Translating...';
+
+      // Split text into 4000-character chunks
+      const chunks = [];
+      for (let i = 0; i < text.length; i += 4000) {
+        chunks.push(text.slice(i, i + 4000));
+      }
+
+      // Translate all chunks simultaneously and wait for all to finish
+      Promise.all(
+        chunks.map(chunk =>
+          fetch('https://translate.googleapis.com/translate_a/single?client=gtx'
+              + '&sl=' + sl + '&tl=' + tl + '&dt=t&q=' + encodeURIComponent(chunk))
+            .then(r => r.json())
+            .then(j => j[0].map(i => i[0]).join(''))
+        )
+      )
+      .then(results => {
+        outputText.value = results.join(' '); // Join all translated chunks
+        status.textContent = '✓ Done';
+        setTimeout(() => status.textContent = '', 2000);
+      })
+      .catch(() => status.textContent = '✗ Error');
+    }
+
+    /**
+     * Listen buttons — limited to 500 chars to avoid
+     * SpeechSynthesis cut-off on long texts.
+     * Uses the actual selected language code (bug fix).
+     */
+    document.getElementById('listenIn').addEventListener('click', () => {
+      const t = inputText.value.trim().slice(0, 500); if (!t) return;
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = idd.querySelector('.dd-sel').dataset.value || 'en';
+      speechSynthesis.speak(u);
+    });
+
+    document.getElementById('listenOut').addEventListener('click', () => {
+      const t = outputText.value.trim().slice(0, 500); if (!t) return;
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = odd.querySelector('.dd-sel').dataset.value || 'en';
+      speechSynthesis.speak(u);
+    });
+
+    /* Clear button */
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      inputText.value = ''; outputText.value = '';
+      fileName.style.display = 'none';
+      document.getElementById('charCount').textContent = '0 chars';
+    });
+
+    /* Copy buttons */
+    document.getElementById('copyIn') .addEventListener('click', () => navigator.clipboard.writeText(inputText.value));
+    document.getElementById('copyOut').addEventListener('click', () => navigator.clipboard.writeText(outputText.value));
+
+    /**
+     * Download button
+     * Creates a Blob from the translated text,
+     * generates a temporary URL, triggers a download,
+     * then revokes the URL to free memory.
+     * Filename includes the target language code.
+     */
+    document.getElementById('dlBtn').addEventListener('click', () => {
+      if (!outputText.value) { alert('Nothing to download yet.'); return; }
+
+      const tl   = odd.querySelector('.dd-sel').dataset.value || 'translated';
+      const blob = new Blob([outputText.value], { type: 'text/plain;charset=utf-8' });
+      const url  = URL.createObjectURL(blob);
+
+      // Create a temporary <a> link and trigger the click
+      const a    = document.createElement('a');
+      a.download = 'translated-' + tl + '.txt'; // e.g. "translated-hi.txt"
+      a.href     = url;
+      a.click();
+
+      // Revoke the URL to release memory
+      URL.revokeObjectURL(url);
+    });
+  </script>
+
+</body>
+</html>

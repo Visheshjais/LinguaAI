@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voice Translator — LinguaAI</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+  <!-- Custom cursor + loader (same on every page) -->
+  <div class="cur" id="cur"></div>
+  <div class="cur-ring" id="cur-ring"></div>
+  <div class="loader" id="loader">
+    <div class="loader-logo">LinguaAI</div>
+    <div class="loader-track"><div class="loader-fill"></div></div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="nav">
+    <a href="../index.html" class="nav-brand"><div class="nav-dot"></div>LinguaAI</a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="../index.html">Home</a></li>
+      <li><a href="../services.html">Services</a></li>
+      <li><a href="../contact.html">Contact</a></li>
+    </ul>
+    <a href="../services.html" class="nav-pill">← All Services</a>
+    <button class="hamburger" onclick="toggleNav()"><span></span><span></span><span></span></button>
+  </nav>
+
+  <!-- Tool hero heading -->
+  <div class="tool-hero">
+    <h1>🎤 <span class="grad-text">Voice Translator</span></h1>
+    <p>Speak in any language — get instant translated text</p>
+  </div>
+
+  <div class="tool-wrap">
+
+    <!-- Language selection row -->
+    <div class="lang-row">
+      <div class="dd" id="idd">
+        <div class="dd-sel" data-value="en">English (English)</div>
+        <ul class="dd-list"></ul>
+      </div>
+      <button class="swap-btn" id="swapBtn">⇄</button>
+      <div class="dd" id="odd">
+        <div class="dd-sel" data-value="hi">Hindi (हिन्दी)</div>
+        <ul class="dd-list"></ul>
+      </div>
+    </div>
+
+    <!-- ── Microphone Zone ────────────────────────────
+         Large circular mic button.
+         - Default state: blue gradient, shows 🎤
+         - Active/listening: red gradient, shows ⏹,
+           pulses with a glowing ring animation (.on class)
+         - JS toggles the .on class and the button icon
+    ─────────────────────────────────────────────────── -->
+    <div class="mic-zone">
+      <button class="mic-btn" id="micBtn">🎤</button>
+      <!-- Status text below mic button -->
+      <div class="mic-note" id="micNote">Click microphone to start speaking</div>
+    </div>
+
+    <!-- Text panels (same structure as text-to-text) -->
+    <div class="panels">
+      <!-- LEFT: Shows transcribed speech (set by JS, readonly) -->
+      <div class="panel">
+        <div class="panel-head"><span class="panel-lbl">Voice Input</span></div>
+        <textarea id="inputText" placeholder="Your speech appears here..." readonly></textarea>
+        <div class="panel-foot">
+          <button class="icon-btn" id="listenIn">🔊 Listen</button>
+          <button class="icon-btn" id="clearBtn">🗑 Clear</button>
+          <button class="icon-btn" id="copyIn">📋 Copy</button>
+        </div>
+      </div>
+      <!-- RIGHT: Translation output (readonly) -->
+      <div class="panel">
+        <div class="panel-head">
+          <span class="panel-lbl">Translation</span>
+          <span class="panel-status" id="status"></span>
+        </div>
+        <textarea id="outputText" placeholder="Translation appears here..." readonly></textarea>
+        <div class="panel-foot">
+          <button class="icon-btn" id="listenOut">🔊 Listen</button>
+          <button class="icon-btn" id="copyOut">📋 Copy</button>
+        </div>
+      </div>
+    </div>
+  </div><!-- end .tool-wrap -->
+
+  <script src="script/languages.js"></script>
+  <script src="../js/main.js"></script>
+  <script>
+    /**
+     * ── Voice Translator Logic ───────────────────────
+     *
+     * Uses the Web Speech API (SpeechRecognition) to
+     * capture speech, then translates it via Google
+     * Translate API.
+     *
+     * Bug fixes vs original:
+     *   - SpeechRecognition is created ONCE (not on every keystroke)
+     *   - Event listeners are attached ONCE (no duplicates)
+     *   - Listen buttons use the actual selected language code
+     *     (original hardcoded 'es' for all output speech)
+     */
+
+    /* ── DOM References ── */
+    const idd       = document.getElementById('idd');
+    const odd       = document.getElementById('odd');
+    const inputText = document.getElementById('inputText');
+    const outputText= document.getElementById('outputText');
+    const micBtn    = document.getElementById('micBtn');
+    const micNote   = document.getElementById('micNote');
+    const status    = document.getElementById('status');
+
+    /* ── Populate dropdowns ── */
+    function populateDD(dd, opts) {
+      const ul = dd.querySelector('.dd-list'); ul.innerHTML = '';
+      opts.forEach(o => {
+        const li = document.createElement('li');
+        li.textContent = o.name + ' (' + o.native + ')';
+        li.dataset.value = o.code;
+        ul.appendChild(li);
+      });
+    }
+    populateDD(idd, languages);
+    populateDD(odd, languages);
+    initDropdowns(); // Wire dropdown clicks (from main.js)
+
+    /* ── Swap button ── */
+    document.getElementById('swapBtn').addEventListener('click', () => {
+      const is = idd.querySelector('.dd-sel'), os = odd.querySelector('.dd-sel');
+      const th = is.textContent, tv = is.dataset.value;
+      is.textContent = os.textContent; is.dataset.value = os.dataset.value;
+      os.textContent = th; os.dataset.value = tv;
+      // Note: We don't swap text here since input is voice-captured
+    });
+
+    /* ── Speech Recognition Setup ───────────────────
+       SpeechRecognition is a browser API.
+       We check for vendor-prefixed versions for compatibility.
+       The object is created ONCE here — not inside any function.
+       This prevents duplicate event listeners (a bug in the original).
+    ────────────────────────────────────────────────── */
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec   = null;  // Recognition instance
+    let going = false; // Is recognition currently active?
+
+    if (SR) {
+      rec = new SR();
+      rec.continuous      = false; // Stop after first pause
+      rec.interimResults  = false; // Only return final results
+
+      /* Called when recognition starts */
+      rec.onstart = () => {
+        going = true;
+        micBtn.classList.add('on');         // Red pulsing state
+        micBtn.textContent = '⏹';          // Stop icon
+        micNote.textContent = '🔴 Listening... speak now';
+        micNote.classList.add('on');        // Red text
+      };
+
+      /* Called when recognition ends (either manually or automatically) */
+      rec.onend = () => {
+        going = false;
+        micBtn.classList.remove('on');
+        micBtn.textContent = '🎤';
+        micNote.textContent = 'Click microphone to start speaking';
+        micNote.classList.remove('on');
+      };
+
+      /* Called when speech is successfully recognized */
+      rec.onresult = e => {
+        // e.results[0][0].transcript = the spoken text as a string
+        const transcript = e.results[0][0].transcript;
+        inputText.value = transcript;
+        translateText(transcript); // Translate the captured speech
+      };
+
+      /* Called when an error occurs (e.g. no microphone, denied permission) */
+      rec.onerror = e => {
+        micNote.textContent = 'Error: ' + e.error + '. Try again.';
+        going = false;
+        micBtn.classList.remove('on');
+        micBtn.textContent = '🎤';
+      };
+
+    } else {
+      // Browser doesn't support SpeechRecognition (e.g. Firefox)
+      micBtn.disabled = true;
+      micNote.textContent = '⚠ Speech recognition not supported. Please use Chrome.';
+    }
+
+    /**
+     * Mic button click handler.
+     * Toggles recognition on/off.
+     * Sets the recognition language to the selected source language.
+     */
+    micBtn.addEventListener('click', () => {
+      if (!rec) return;
+      if (going) {
+        rec.stop(); // Stop if already listening
+      } else {
+        // Set language to the selected source language code (e.g. 'en', 'hi')
+        rec.lang = idd.querySelector('.dd-sel').dataset.value || 'en';
+        rec.start();
+      }
+    });
+
+    /**
+     * translateText(text)
+     * Translates recognized speech to the target language.
+     * Same Google Translate API as text-to-text.html.
+     */
+    function translateText(text) {
+      if (!text.trim()) return;
+      const sl = idd.querySelector('.dd-sel').dataset.value || 'en';
+      const tl = odd.querySelector('.dd-sel').dataset.value || 'hi';
+      status.textContent = 'Translating...';
+
+      fetch('https://translate.googleapis.com/translate_a/single?client=gtx'
+          + '&sl=' + sl + '&tl=' + tl + '&dt=t&q=' + encodeURIComponent(text))
+        .then(r => r.json())
+        .then(j => {
+          outputText.value = j[0].map(i => i[0]).join('');
+          status.textContent = '✓ Done';
+          setTimeout(() => status.textContent = '', 2000);
+        })
+        .catch(() => status.textContent = '✗ Error');
+    }
+
+    /**
+     * Listen buttons — FIXED: uses actual selected language code.
+     * (Original code hardcoded 'es' for output speech — bug!)
+     */
+    document.getElementById('listenIn').addEventListener('click', () => {
+      const t = inputText.value.trim(); if (!t) return;
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = idd.querySelector('.dd-sel').dataset.value || 'en'; // Source lang
+      speechSynthesis.speak(u);
+    });
+
+    document.getElementById('listenOut').addEventListener('click', () => {
+      const t = outputText.value.trim(); if (!t) return;
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = odd.querySelector('.dd-sel').dataset.value || 'en'; // Target lang
+      speechSynthesis.speak(u);
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      inputText.value = ''; outputText.value = '';
+    });
+
+    document.getElementById('copyIn') .addEventListener('click', () => navigator.clipboard.writeText(inputText.value));
+    document.getElementById('copyOut').addEventListener('click', () => navigator.clipboard.writeText(outputText.value));
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinguaAI — Break Every Language Barrier</title>
+
+  <!-- Main stylesheet — all CSS lives here -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Favicon shown in browser tab -->
+  <link rel="shortcut icon" href="images/favicon.png">
+</head>
+<body>
+
+  <!-- ── Custom Cursor Elements ──────────────────────
+       Two layered elements replace the default cursor.
+       JS in main.js moves them to follow the mouse.
+       Hidden on mobile via CSS (cursor:auto).
+  ─────────────────────────────────────────────────── -->
+  <div class="cur"      id="cur"></div>
+  <div class="cur-ring" id="cur-ring"></div>
+
+  <!-- ── Page Loader ────────────────────────────────
+       Full-screen overlay shown while the page loads.
+       Contains an animated brand name and progress bar.
+       JS removes this by adding class "done" after 1.9s.
+  ─────────────────────────────────────────────────── -->
+  <div class="loader" id="loader">
+    <div class="loader-logo">LinguaAI</div>
+    <div class="loader-track">
+      <div class="loader-fill"></div>
+    </div>
+  </div>
+
+  <!-- ── Navigation Bar ─────────────────────────────
+       Fixed top bar visible on all scroll positions.
+       Contains: Brand | Links | CTA Pill | Hamburger
+       Active page link gets an underline via .active class.
+  ─────────────────────────────────────────────────── -->
+  <nav class="nav">
+    <!-- Brand / Logo -->
+    <a href="index.html" class="nav-brand">
+      <div class="nav-dot"></div><!-- Blinking dot -->
+      LinguaAI
+    </a>
+
+    <!-- Desktop navigation links -->
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html"    class="active">Home</a></li>
+      <li><a href="services.html">Services</a></li>
+      <li><a href="contact.html"> Contact</a></li>
+    </ul>
+
+    <!-- Call-to-action pill (hidden on mobile) -->
+    <a href="services.html" class="nav-pill">Try for Free →</a>
+
+    <!-- Hamburger button — only visible on mobile -->
+    <!-- onclick calls toggleNav() defined in main.js -->
+    <button class="hamburger" onclick="toggleNav()">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </nav>
+
+  <!-- ── Hero Section ────────────────────────────────
+       Full-screen landing area.
+       Background: animated dot grid + two glowing orbs.
+       Content: eyebrow label → h1 → paragraph → CTAs.
+  ─────────────────────────────────────────────────── -->
+  <section class="hero">
+    <!-- Dot grid overlay (fades at edges via CSS mask) -->
+    <div class="hero-grid"></div>
+
+    <!-- Glowing ambient orbs (CSS animations move them) -->
+    <div class="hero-orb1"></div>
+    <div class="hero-orb2"></div>
+
+    <div class="hero-content">
+      <!-- Small pill label above the heading -->
+      <div class="hero-eyebrow">
+        <div class="hero-eyebrow-dot"></div>
+        AI-Powered Translation Platform
+      </div>
+
+      <!-- Main heading — uses Clash Display font -->
+      <h1>
+        Speak Every
+        <!-- Italic accent in Playfair Display with gradient -->
+        <span class="hero-italic">Language Fluently</span>
+      </h1>
+
+      <p>Translate text, voice, and documents across 50+ languages instantly. With pronunciation support and one-click simplicity.</p>
+
+      <!-- CTA buttons -->
+      <div class="hero-btns">
+        <a href="services.html" class="btn btn-grad">Start Translating →</a>
+        <a href="contact.html"  class="btn btn-ghost">Contact Us</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Marquee Strip ───────────────────────────────
+       Horizontally scrolling feature ticker.
+       Content is DUPLICATED so the scroll loops
+       seamlessly (the CSS animation moves it -50%).
+  ─────────────────────────────────────────────────── -->
+  <div class="marquee-strip">
+    <div class="marquee-track">
+      <!-- First copy -->
+      <div class="marquee-item"><em>🌍</em> Text Translation</div>
+      <div class="marquee-item"><em>🎤</em> Voice Recognition</div>
+      <div class="marquee-item"><em>📄</em> File Translation</div>
+      <div class="marquee-item"><em>🔊</em> Pronunciation</div>
+      <div class="marquee-item"><em>⚡</em> Instant Results</div>
+      <div class="marquee-item"><em>🌐</em> 50+ Languages</div>
+      <div class="marquee-item"><em>📋</em> Copy &amp; Download</div>
+      <div class="marquee-item"><em>🔄</em> Language Swap</div>
+      <!-- Duplicate copy for seamless loop -->
+      <div class="marquee-item"><em>🌍</em> Text Translation</div>
+      <div class="marquee-item"><em>🎤</em> Voice Recognition</div>
+      <div class="marquee-item"><em>📄</em> File Translation</div>
+      <div class="marquee-item"><em>🔊</em> Pronunciation</div>
+      <div class="marquee-item"><em>⚡</em> Instant Results</div>
+      <div class="marquee-item"><em>🌐</em> 50+ Languages</div>
+      <div class="marquee-item"><em>📋</em> Copy &amp; Download</div>
+      <div class="marquee-item"><em>🔄</em> Language Swap</div>
+    </div>
+  </div>
+
+  <!-- ── Stats Section ───────────────────────────────
+       3 metric cards with large numbers.
+       class="reveal" → fades in when scrolled into view.
+       class="d1/d2/d3" → staggered animation delays.
+  ─────────────────────────────────────────────────── -->
+  <section>
+    <!-- Section header -->
+    <div class="reveal">
+      <span class="section-tag">By the Numbers</span>
+      <h2 class="section-title">Trusted Worldwide</h2>
+      <p class="section-sub">Our platform handles billions of translations every month for users across the globe.</p>
+    </div>
+
+    <!-- 3-column stats grid -->
+    <div class="stats-grid">
+      <div class="stat-card reveal d1">
+        <div class="stat-icon">🌍</div>
+        <div class="stat-num">50+</div>
+        <div class="stat-label">Languages Supported</div>
+        <div class="stat-sub">From Afrikaans to Zulu</div>
+      </div>
+      <div class="stat-card reveal d2">
+        <div class="stat-icon">⚡</div>
+        <div class="stat-num">140B+</div>
+        <div class="stat-label">Words Translated Daily</div>
+        <div class="stat-sub">Powered by Google Translate API</div>
+      </div>
+      <div class="stat-card reveal d3">
+        <div class="stat-icon">👥</div>
+        <div class="stat-num">1B+</div>
+        <div class="stat-label">Monthly Active Users</div>
+        <div class="stat-sub">95% from outside the U.S.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Features Section ────────────────────────────
+       3 cards for Text, Voice, File translation modes.
+       Each has a ghost number (01/02/03) and an
+       animated gradient top border on hover.
+  ─────────────────────────────────────────────────── -->
+  <section class="features-section">
+    <div class="reveal">
+      <span class="section-tag">What We Offer</span>
+      <h2 class="section-title">Three Modes,<br>Endless Possibilities</h2>
+      <p class="section-sub">Pick the translation mode that fits your workflow.</p>
+    </div>
+
+    <div class="features-grid" style="margin-top:48px;">
+      <div class="feature-card reveal d1">
+        <div class="feat-num">01</div><!-- Ghost decorative number -->
+        <div class="feat-icon">📝</div>
+        <h3>Text to Text</h3>
+        <p>Type or paste any text and get an instant translation. Supports up to 5000 characters with live auto-translation as you type.</p>
+      </div>
+      <div class="feature-card reveal d2">
+        <div class="feat-num">02</div>
+        <div class="feat-icon">🎤</div>
+        <h3>Voice to Text</h3>
+        <p>Speak in your language and watch it translate in real time using browser speech recognition — completely hands-free.</p>
+      </div>
+      <div class="feature-card reveal d3">
+        <div class="feat-num">03</div>
+        <div class="feat-icon">📄</div>
+        <h3>File to File</h3>
+        <p>Upload TXT, DOC, DOCX or PDF files and download the fully translated version. Perfect for documents and reports.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── How It Works ────────────────────────────────
+       3 numbered steps connected by a horizontal line.
+       The line is a CSS ::before pseudo-element.
+  ─────────────────────────────────────────────────── -->
+  <section>
+    <div style="text-align:center;" class="reveal">
+      <span class="section-tag">How It Works</span>
+      <h2 class="section-title">Three Steps to Any Language</h2>
+    </div>
+
+    <!-- Connected steps grid -->
+    <div class="how-grid">
+      <div class="how-step reveal d1">
+        <div class="how-num">1</div>
+        <h4>Choose Your Mode</h4>
+        <p>Select Text, Voice, or File translation based on your needs</p>
+      </div>
+      <div class="how-step reveal d2">
+        <div class="how-num">2</div>
+        <h4>Pick Languages</h4>
+        <p>Select source and target languages from 50+ options</p>
+      </div>
+      <div class="how-step reveal d3">
+        <div class="how-num">3</div>
+        <h4>Get Translation</h4>
+        <p>Instant results — copy, listen, or download your translation</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Why Section ─────────────────────────────────
+       2×2 grid of benefit cards.
+  ─────────────────────────────────────────────────── -->
+  <section class="why-section">
+    <div style="text-align:center;" class="reveal">
+      <span class="section-tag">Why LinguaAI</span>
+      <h2 class="section-title">Built for Everyone</h2>
+    </div>
+
+    <div class="why-grid">
+      <div class="why-card reveal d1">
+        <div class="why-icon">🏆</div>
+        <h4>Competitive Edge</h4>
+        <p>A website not locally translated loses ranking and visibility. Our multilingual service gives you a real competitive advantage in global markets.</p>
+      </div>
+      <div class="why-card reveal d2">
+        <div class="why-icon">⚡</div>
+        <h4>Instant &amp; Accurate</h4>
+        <p>Powered by Google Translate API for the most accurate, context-aware translations available. Results appear in real-time as you type.</p>
+      </div>
+      <div class="why-card reveal d1">
+        <div class="why-icon">🔊</div>
+        <h4>Pronunciation Support</h4>
+        <p>Hear how any word or phrase sounds in the target language with built-in text-to-speech. Learn while you translate.</p>
+      </div>
+      <div class="why-card reveal d2">
+        <div class="why-icon">🔒</div>
+        <h4>Private &amp; Secure</h4>
+        <p>No account required. Your translations are never stored or logged. Use it freely without worrying about your data.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Subscribe Section ───────────────────────────
+       Simple email sign-up form.
+       onsubmit calls handleSub() below.
+  ─────────────────────────────────────────────────── -->
+  <section class="subscribe-section">
+    <div class="subscribe-box reveal">
+      <span class="section-tag">Stay in the Loop</span>
+      <h2 class="section-title">Get Updates</h2>
+      <p class="section-sub" style="margin:0 auto;">Be the first to hear about new languages, features, and improvements.</p>
+
+      <form class="sub-form" onsubmit="handleSub(event)">
+        <input type="email" placeholder="your@email.com" required>
+        <button class="btn btn-grad" type="submit">Subscribe</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ── Footer ──────────────────────────────────────
+       4-column grid: Brand | Product | Links | Contact
+  ─────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <div class="footer-grid">
+
+      <!-- Column 1: Brand + description + social icons -->
+      <div>
+        <span class="footer-brand">LinguaAI</span>
+        <p>An all-in-one multilingual translation platform supporting text, voice, and file translation across 50+ languages.</p>
+        <div class="footer-socials">
+          <a href="https://www.linkedin.com/in/vishesh-j-a085b3236/" target="_blank" class="soc-ico" title="LinkedIn">in</a>
+          <a href="https://github.com/Visheshjais"                   target="_blank" class="soc-ico" title="GitHub">gh</a>
+          <a href="https://visheshjaiswalportfolio.vercel.app/"       target="_blank" class="soc-ico" title="Portfolio">↗</a>
+          <a href="mailto:jaiswalvishesh1214@gmail.com"                             class="soc-ico" title="Email">✉</a>
+        </div>
+      </div>
+
+      <!-- Column 2: Product links -->
+      <div>
+        <h5>Product</h5>
+        <ul>
+          <li><a href="01--text-text/text-to-text.html">Text Translator</a></li>
+          <li><a href="02--voice-text/voice-to-text.html">Voice Translator</a></li>
+          <li><a href="03--file-file/file-to-file.html">File Translator</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 3: Navigation links -->
+      <div>
+        <h5>Links</h5>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="services.html">Services</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 4: Contact details -->
+      <div>
+        <h5>Contact</h5>
+        <ul>
+          <li>📍 JUIT, Solan, HP</li>
+          <li><a href="tel:+919598636666">📞 +91 9598636666</a></li>
+          <li><a href="mailto:jaiswalvishesh1214@gmail.com">✉ jaiswalvishesh1214@gmail.com</a></li>
+          <li><a href="https://visheshjaiswalportfolio.vercel.app/" target="_blank">🌐 Portfolio</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Copyright bar -->
+    <div class="footer-bottom">
+      <p>&copy; 2024 <span>LinguaAI</span>. Crafted by Vishesh Jaiswal</p>
+      <p>Built at <span>Jaypee University of IT</span></p>
+    </div>
+  </footer>
+
+  <!-- ── Scripts ─────────────────────────────────────
+       main.js handles: loader, cursor, nav, reveal,
+       and exports initDropdowns() for tool pages.
+  ─────────────────────────────────────────────────── -->
+  <script src="js/main.js"></script>
+  <script>
+    /**
+     * handleSub(e)
+     * Prevents the default form POST behaviour,
+     * shows a success alert, then resets the form.
+     */
+    function handleSub(e) {
+      e.preventDefault();
+      alert('Subscribed! 🎉');
+      e.target.reset();
+    }
+  </script>
+
+</body>
+</html>
