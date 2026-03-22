@@ -12,7 +12,7 @@
 
 ## 🔗 Live Demo
 
-🌐 **[View Live →](https://visheshjaiswalportfolio.vercel.app/)**
+🌐 **[View Live →](https://lingua-ai-nu.vercel.app/)**
 
 ---
 
