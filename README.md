@@ -16,14 +16,6 @@
 
 ---
 
-## 📸 Screenshots
-
-| Homepage | Services | Text Translator |
-|---|---|---|
-| ![Home](images/screenshot-home.png) | ![Services](images/screenshot-services.png) | ![Tool](images/screenshot-tool.png) |
-
----
-
 ## ✨ Features
 
 - 📝 **Text → Text** — Paste or type any text and get an instant translation with live auto-translate as you type
@@ -143,7 +135,7 @@ emailjs.send(
 1. Go to [netlify.com](https://www.netlify.com/) → **Add new site → Deploy manually**
 2. Drag and drop the entire project folder
 3. Done! ✅
-
+OR
 ### Deploy on Vercel (Free)
 
 ```bash
